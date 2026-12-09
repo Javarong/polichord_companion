@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12131a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Poliacordes · Compañero</title>
+<style>
+:root{
+  --bg:#12131a; --panel:#1b1d28; --card:#222534; --line:#2f3346; --txt:#e9e9f0; --dim:#9a9db3;
+  --accent:#e2b857; --l1:#6fcf97; --l2:#56ccf2; --l3:#f2994a; --l4:#eb5757;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 40px env(safe-area-inset-left)}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px 0}
+h1{font-size:17px;margin:0 0 8px;letter-spacing:.02em}
+h1 small{color:var(--dim);font-weight:400;font-size:13px;margin-left:6px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:0}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);padding:9px 12px;font-size:15px;cursor:pointer}
+nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+main{max-width:1000px;margin:0 auto;padding:14px}
+details.settings{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;padding:0 12px}
+details.settings summary{cursor:pointer;padding:10px 0;color:var(--dim);font-size:14px}
+.setrow{display:flex;flex-wrap:wrap;gap:14px;padding:4px 0 12px}
+.setrow label{font-size:13px;color:var(--dim);display:flex;flex-direction:column;gap:4px}
+select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:15px;min-height:40px}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.ctl .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:10px 0 6px}
+.ctl .lbl:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:15px;min-height:40px;cursor:pointer}
+.chip.on{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:600}
+.chip.sm{padding:6px 10px;min-height:34px;font-size:14px}
+.roots .chip{min-width:46px;text-align:center;padding:8px 6px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:10px}
+.chk input{width:20px;height:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.btn{background:var(--accent);color:#1a1a1a;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer;min-height:46px}
+.btn.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line);font-weight:500}
+h2{font-size:16px;margin:4px 0 10px}
+h3.grp{font-size:13px;color:var(--dim);font-weight:600;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+h3.grp span{color:var(--txt)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{position:relative;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--l1);border-radius:12px;padding:10px 40px 10px 12px;cursor:pointer;transition:transform .08s,background .15s}
+.card:active{transform:scale(.98)}
+.card.playing{background:#2c3047}
+.card.lvl1{border-left-color:var(--l1)}.card.lvl2{border-left-color:var(--l2)}.card.lvl3{border-left-color:var(--l3)}.card.lvl4{border-left-color:var(--l4)}
+.frac{display:flex;flex-direction:column;align-items:center;min-width:54px;font-weight:700;font-size:19px;line-height:1.15}
+.frac .up{padding:0 6px 3px;border-bottom:2px solid var(--txt)}
+.frac .lo{padding-top:3px}
+.info{min-width:0;flex:1}
+.rd{font-size:15px;font-weight:600;word-break:break-word}
+.meta{font-size:12px;color:var(--dim);margin-top:2px}
+.dots{letter-spacing:2px}
+.lvl1 .dots{color:var(--l1)}.lvl2 .dots{color:var(--l2)}.lvl3 .dots{color:var(--l3)}.lvl4 .dots{color:var(--l4)}
+.notes{font-size:12px;color:var(--dim);margin-top:3px}
+.modes{font-size:12px;color:#b9bdd6;margin-top:3px}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin:3px 4px 0 0;background:#34384f;color:var(--txt)}
+.tag.ok{background:#274a38;color:#9be5bd}
+.tag.out{background:#503a26;color:#f5c58f}
+.star{position:absolute;right:4px;top:4px;background:none;border:0;color:var(--dim);font-size:24px;width:38px;height:38px;cursor:pointer}
+.star.on{color:var(--accent)}
+.empty{color:var(--dim);padding:20px 4px}
+.big{display:flex;justify-content:center;margin:6px 0 12px}
+.big .card{min-width:min(100%,360px);padding:18px 46px 18px 18px;transform:none}
+.big .frac{font-size:34px;min-width:90px}
+.big .rd{font-size:20px}
+.hist{margin-top:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center;z-index:50}
+#toast.show{opacity:1}
+.hint{color:var(--dim);font-size:13px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Poliacordes <small>compañero</small></h1>
+  <nav id="tabs">
+    <button data-tab="over" class="on">Sobre un acorde</button>
+    <button data-tab="find">Buscar sonoridad</button>
+    <button data-tab="mode">Por modo</button>
+    <button data-tab="rnd">Sorpréndeme</button>
+    <button data-tab="favs">Guardados ★</button>
+  </nav>
+</header>
+<main>
+  <details class="settings">
+    <summary>Ajustes (nombres, alteraciones, reproducción)</summary>
+    <div class="setrow">
+      <label>Notas
+        <select id="set-notation"><option value="letters">Cifrado (C D E)</option><option value="solfa">Solfeo (Do Re Mi)</option></select>
+      </label>
+      <label>Alteraciones
+        <select id="set-acc"><option value="flat">Bemoles ♭</option><option value="sharp">Sostenidos ♯</option></select>
+      </label>
+      <label>Reproducción
+        <select id="set-play"><option value="layers">Capas (abajo, arriba, juntos)</option><option value="block">Bloque</option><option value="arp">Arpegio</option></select>
+      </label>
+    </div>
+  </details>
+  <div id="view"></div>
+</main>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.js"></script>
+<script>
+// ==== MUSIC CORE ====
+const QUALS = {
+  maj:{label:'Mayor',sfx:'',iv:[0,4,7]},
+  min:{label:'Menor',sfx:'m',iv:[0,3,7]},
+  dim:{label:'Disminuida',sfx:'dim',iv:[0,3,6]},
+  aug:{label:'Aumentada',sfx:'aug',iv:[0,4,8]}
+};
+const QKEYS = ['maj','min','dim','aug'];
+const NAMES = {
+  letters:{
+    flat:['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'],
+    sharp:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']},
+  solfa:{
+    flat:['Do','Re♭','Re','Mi♭','Mi','Fa','Sol♭','Sol','La♭','La','Si♭','Si'],
+    sharp:['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si']}
+};
+const settings = {notation:'letters', acc:'flat', play:'layers'};
+const mod12 = n => ((n % 12) + 12) % 12;
+const pcName = pc => NAMES[settings.notation][settings.acc][mod12(pc)];
+const triadName = (r,q) => pcName(r) + QUALS[q].sfx;
+const triadPcs = (r,q) => QUALS[q].iv.map(i => mod12(r+i));
+const keyOf = (r,q) => triadPcs(r,q).slice().sort((a,b)=>a-b).join(',');
+
+const MODES = [
+  ['Jónico (mayor)',[0,2,4,5,7,9,11]],
+  ['Dórico',[0,2,3,5,7,9,10]],
+  ['Frigio',[0,1,3,5,7,8,10]],
+  ['Lidio',[0,2,4,6,7,9,11]],
+  ['Mixolidio',[0,2,4,5,7,9,10]],
+  ['Eolio (menor natural)',[0,2,3,5,7,8,10]],
+  ['Locrio',[0,1,3,5,6,8,10]],
+  ['Menor melódica',[0,2,3,5,7,9,11]],
+  ['Dórico ♭2',[0,1,3,5,7,9,10]],
+  ['Lidio aumentado',[0,2,4,6,8,9,11]],
+  ['Lidio dominante',[0,2,4,6,7,9,10]],
+  ['Mixolidio ♭6',[0,2,4,5,7,8,10]],
+  ['Locrio ♯2',[0,2,3,5,6,8,10]],
+  ['Alterada',[0,1,3,4,6,8,10]],
+  ['Menor armónica',[0,2,3,5,7,8,11]],
+  ['Frigio dominante',[0,1,4,5,7,8,10]],
+  ['Tonos enteros',[0,2,4,6,8,10]],
+  ['Disminuida (tono-semitono)',[0,2,3,5,6,8,9,11]],
+  ['Disminuida (semitono-tono)',[0,1,3,4,6,7,9,10]]
+];
+
+// [etiqueta, intervalos]
+const TARGETS = [
+  ['maj7',[0,4,7,11]],
+  ['maj9',[0,4,7,11,2]],
+  ['maj7♯11',[0,4,7,11,6]],
+  ['maj7♯5',[0,4,8,11]],
+  ['add9',[0,4,7,2]],
+  ['6/9',[0,4,7,9,2]],
+  ['6/9(♯11)',[0,4,7,9,2,6]],
+  ['7',[0,4,7,10]],
+  ['9',[0,4,7,10,2]],
+  ['7(13)',[0,4,7,10,9]],
+  ['7♯11',[0,4,7,10,6]],
+  ['7♭9',[0,4,7,10,1]],
+  ['7♯9',[0,4,7,10,3]],
+  ['7♭13',[0,4,7,10,8]],
+  ['7sus4',[0,5,7,10]],
+  ['m7',[0,3,7,10]],
+  ['m9',[0,3,7,10,2]],
+  ['m11',[0,3,7,10,5]],
+  ['m6',[0,3,7,9]],
+  ['m(maj7)',[0,3,7,11]],
+  ['m7♭5',[0,3,6,10]],
+  ['dim7',[0,3,6,9]]
+];
+const XL = ['1','♭9','9','♯9/♭3','3','11','♯11/♭5','5','♭13/♯5','13/6','♭7','maj7'];
+const IVL = ['Mismo grado','♭2','2','♭3','3','4','♯4 / ♭5','5','♭6','6','♭7','7'];
+const LVLN = ['','Suave','Color','Tenso','Extremo'];
+
+function tension(lr,lq,ur,uq){
+  const L = triadPcs(lr,lq), U = triadPcs(ur,uq);
+  let s = 0;
+  for(const a of L) for(const b of U){
+    if(a===b) continue;
+    const d = Math.abs(a-b), ic = Math.min(d,12-d);
+    s += ic===1 ? 3 : ic===6 ? 2 : ic===2 ? 0.5 : 0;
+  }
+  return s;
+}
+const tensionLevel = s => s<=2 ? 1 : s<=7.5 ? 2 : s<=12 ? 3 : 4;
+
+function unionIntervals(lr,lq,ur,uq){
+  const set = new Set();
+  for(const pc of [...triadPcs(lr,lq), ...triadPcs(ur,uq)]) set.add(mod12(pc-lr));
+  return set;
+}
+
+function readName(root,S){
+  const h = i => S.has(i);
+  const rn = pcName(root);
+  const hasM = h(4), hasm = h(3);
+  const sev = h(11) ? 'maj7' : (h(10) ? '7' : null);
+  const p5 = h(7), b5 = h(6) && !p5, s5 = h(8) && !p5;
+  let base = '', tens = [];
+  let used9=false, used11=false, used13=false;
+  if(!hasM && !hasm){
+    if(h(5)){ base = sev ? (sev==='maj7'?'maj7sus4':'7sus4') : 'sus4'; used11 = true; }
+    else if(h(2)){ base = sev ? (sev==='maj7'?'maj7sus2':'7sus2') : 'sus2'; used9 = true; }
+    else base = sev ? (sev==='maj7'?'maj7(sin 3)':'7(sin 3)') : '5';
+  } else if(hasM){
+    if(sev==='maj7') base = 'maj7';
+    else if(sev==='7') base = '7';
+    else if(h(9)){ base = '6'; used13 = true; }
+    if(b5) tens.push('♭5');
+    if(s5) tens.push('♯5');
+  } else {
+    if(b5){
+      if(sev==='7') base = 'm7♭5';
+      else if(sev==='maj7') base = 'dim(maj7)';
+      else if(h(9)){ base = 'dim7'; used13 = true; }
+      else base = 'dim';
+    } else {
+      base = 'm' + (sev==='maj7' ? '(maj7)' : sev==='7' ? '7' : (h(9) ? '6' : ''));
+      if(h(9) && !sev) used13 = true;
+      if(s5) tens.push('♯5');
+    }
+  }
+  if(h(1)) tens.push('♭9');
+  if(h(2) && !used9) tens.push('9');
+  if(h(3) && hasM) tens.push('♯9');
+  if(h(5) && !used11 && (hasM || hasm)) tens.push('11');
+  if(h(6) && p5) tens.push('♯11');
+  if(h(8) && p5) tens.push('♭13');
+  if(h(9) && !used13) tens.push('13');
+  if(h(11) && h(10)) tens.push('♭7');
+  return rn + base + (tens.length ? '(' + tens.join(', ') + ')' : '');
+}
+
+function modeHint(S){
+  const out = [];
+  for(const [n,iv] of MODES){
+    if([...S].every(i => iv.includes(i))) out.push(n);
+  }
+  return out;
+}
+
+function makePoly(lr,lq,ur,uq){
+  const t = tension(lr,lq,ur,uq);
+  const S = unionIntervals(lr,lq,ur,uq);
+  return {lr,lq,ur,uq,t,lvl:tensionLevel(t),name:readName(lr,S),modes:modeHint(S)};
+}
+
+function allUppers(allowed){
+  const seen = new Set(), out = [];
+  for(let r=0;r<12;r++) for(const q of QKEYS){
+    if(!allowed.has(q)) continue;
+    const k = keyOf(r,q);
+    if(seen.has(k)) continue;
+    seen.add(k);
+    out.push({r,q});
+  }
+  return out;
+}
+
+function polysOver(lr,lq,allowed){
+  const L = keyOf(lr,lq);
+  return allUppers(allowed).filter(u => keyOf(u.r,u.q)!==L).map(u => makePoly(lr,lq,u.r,u.q));
+}
+
+function searchTarget(root,iv,allowed,bassRootOnly,maxExtra){
+  const T = new Set(iv.map(i => mod12(root+i)));
+  const ups = allUppers(allowed);
+  const res = [], seen = new Set();
+  for(let lr=0;lr<12;lr++){
+    if(bassRootOnly ? lr!==root : !T.has(lr)) continue;
+    for(const lq of QKEYS){
+      if(!allowed.has(lq)) continue;
+      for(const u of ups){
+        if(keyOf(lr,lq)===keyOf(u.r,u.q)) continue;
+        const uni = new Set([...triadPcs(lr,lq), ...triadPcs(u.r,u.q)]);
+        let ok = true;
+        for(const p of T) if(!uni.has(p)){ ok=false; break; }
+        if(!ok) continue;
+        const extras = [...uni].filter(p => !T.has(p));
+        if(extras.length > maxExtra) continue;
+        const k = lr+'-'+lq+'-'+u.r+'-'+u.q;
+        if(seen.has(k)) continue;
+        seen.add(k);
+        const p = makePoly(lr,lq,u.r,u.q);
+        p.extras = extras.map(e => XL[mod12(e-root)]);
+        res.push(p);
+      }
+    }
+  }
+  res.sort((a,b) => (a.extras.length-b.extras.length) || (a.t-b.t));
+  return res;
+}
+
+function scaleSet(root,mi){ return new Set(MODES[mi][1].map(i => mod12(root+i))); }
+function triadsInScale(set,allowed){
+  const out = [], seen = new Set();
+  for(let r=0;r<12;r++) for(const q of QKEYS){
+    if(!allowed.has(q)) continue;
+    if(!triadPcs(r,q).every(p => set.has(p))) continue;
+    const k = keyOf(r,q);
+    if(seen.has(k)) continue;
+    seen.add(k);
+    out.push({r,q});
+  }
+  return out;
+}
+// ==== END CORE ====
+
+// ---------- Estado ----------
+const S = {
+  tab:'over',
+  allowed:new Set(['maj','min']),
+  over:{r:0,q:'maj',lvls:new Set([1,2,3,4])},
+  find:{r:0,t:0,bassRoot:true,extra:1},
+  mode:{r:0,m:3,lowR:null,lowQ:null,out:0},
+  rnd:{min:1,max:3,bass:'any',cur:null,hist:[]},
+  favs:[]
+};
+let registry = [];
+
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem('polyc_settings')||'null');
+    if(s) Object.assign(settings,s);
+    const f = JSON.parse(localStorage.getItem('polyc_favs')||'null');
+    if(Array.isArray(f)) S.favs = f;
+  }catch(e){}
+}
+function saveSettings(){ try{ localStorage.setItem('polyc_settings',JSON.stringify(settings)); }catch(e){} }
+function saveFavs(){ try{ localStorage.setItem('polyc_favs',JSON.stringify(S.favs)); }catch(e){} }
+
+const favKey = p => p.lr+'-'+p.lq+'-'+p.ur+'-'+p.uq;
+const isFav = p => S.favs.includes(favKey(p));
+function toggleFav(p){
+  const k = favKey(p), i = S.favs.indexOf(k);
+  if(i>=0) S.favs.splice(i,1); else S.favs.push(k);
+  saveFavs();
+}
+function polyFromKey(k){
+  const [lr,lq,ur,uq] = k.split('-');
+  return makePoly(+lr,lq,+ur,uq);
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ---------- Audio ----------
+let synth = null, audioReady = false;
+async function initAudio(){
+  if(audioReady) return true;
+  if(typeof Tone==='undefined'){ toast('No se pudo cargar el audio (¿sin conexión?)'); return false; }
+  await Tone.start();
+  const filt = new Tone.Filter(3200,'lowpass').toDestination();
+  const rev = new Tone.Freeverb({roomSize:0.7,dampening:3000,wet:0.18}).connect(filt);
+  synth = new Tone.PolySynth(Tone.Synth,{
+    oscillator:{type:'triangle'},
+    envelope:{attack:0.012,decay:0.35,sustain:0.35,release:1.3}
+  }).connect(rev);
+  synth.maxPolyphony = 20;
+  synth.volume.value = -9;
+  audioReady = true;
+  return true;
+}
+const midiNote = m => Tone.Frequency(m,'midi').toNote();
+function voicing(p){
+  const lowRoot = 48 + p.lr;
+  const lower = QUALS[p.lq].iv.map(i => lowRoot+i);
+  const bass = lowRoot - 12;
+  const upRoot = 62 + mod12(p.ur-2);
+  const upper = QUALS[p.uq].iv.map(i => upRoot+i);
+  return {lower,bass,upper};
+}
+async function play(p){
+  if(!(await initAudio())) return;
+  synth.releaseAll();
+  const {lower,bass,upper} = voicing(p);
+  const L = [bass,...lower].map(midiNote), U = upper.map(midiNote);
+  const t0 = Tone.now()+0.05;
+  if(settings.play==='block'){
+    synth.triggerAttackRelease([...L,...U],2.4,t0);
+  } else if(settings.play==='arp'){
+    const all = [...L,...U];
+    all.forEach((n,i)=>synth.triggerAttackRelease(n,2.8-i*0.12,t0+i*0.13));
+  } else {
+    synth.triggerAttackRelease(L,1.0,t0);
+    synth.triggerAttackRelease(U,1.0,t0+1.15);
+    synth.triggerAttackRelease([...L,...U],2.6,t0+2.4);
+  }
+}
+
+// ---------- Vistas ----------
+function rootPicker(path,cur){
+  return `<div class="chips roots">`+Array.from({length:12},(_,i)=>
+    `<button class="chip ${i===cur?'on':''}" data-act="set" data-path="${path}" data-v="${i}">${pcName(i)}</button>`).join('')+`</div>`;
+}
+function qualChips(){
+  return `<div class="chips">`+QKEYS.map(q=>
+    `<button class="chip ${S.allowed.has(q)?'on':''}" data-act="qual" data-v="${q}">${QUALS[q].label}</button>`).join('')+`</div>`;
+}
+function reg(p){ registry.push(p); return registry.length-1; }
+
+function cardHTML(p,opts={}){
+  const i = reg(p);
+  const lowN = QUALS[p.lq].iv.map(x=>pcName(p.lr+x)).join(' ');
+  const upN = QUALS[p.uq].iv.map(x=>pcName(p.ur+x)).join(' ');
+  let extra = '';
+  if(p.extras) extra += p.extras.length ? p.extras.map(e=>`<span class="tag">+${e}</span>`).join('') : `<span class="tag ok">exacto</span>`;
+  if(p.outside && p.outside.length) extra += p.outside.map(o=>`<span class="tag out">fuera: ${pcName(o)}</span>`).join('');
+  const modes = (!opts.noModes && p.modes) ? (p.modes.length ? `<div class="modes">Cabe en: ${p.modes.slice(0,2).join(', ')}${p.modes.length>2?'…':''}</div>` : `<div class="modes">Sin escala común (cromático)</div>`) : '';
+  return `<div class="card lvl${p.lvl}" data-i="${i}">
+    <div class="frac"><span class="up">${triadName(p.ur,p.uq)}</span><span class="lo">${triadName(p.lr,p.lq)}</span></div>
+    <div class="info">
+      <div class="rd">${p.name}</div>
+      <div class="meta"><span class="dots">${'●'.repeat(p.lvl)}${'○'.repeat(4-p.lvl)}</span> ${LVLN[p.lvl]}</div>
+      <div class="notes">${lowN} + ${upN}</div>
+      ${modes}${extra?`<div>${extra}</div>`:''}
+    </div>
+    <button class="star ${isFav(p)?'on':''}" data-fav="${i}" aria-label="Guardar">${isFav(p)?'★':'☆'}</button>
+  </div>`;
+}
+
+function groupedHTML(polys,lr,opts){
+  const groups = {};
+  polys.forEach(p => { const d = mod12(p.ur-lr); (groups[d]=groups[d]||[]).push(p); });
+  let h = '';
+  for(let d=0;d<12;d++){
+    if(!groups[d]) continue;
+    const arr = groups[d].sort((a,b)=>a.t-b.t);
+    h += `<h3 class="grp">Sobre el ${IVL[d]} <span>· ${pcName(lr+d)}</span></h3><div class="grid">${arr.map(p=>cardHTML(p,opts)).join('')}</div>`;
+  }
+  return h || '<p class="empty">Nada con estos filtros. Prueba a ampliar la tensión o a activar más tipos de tríada.</p>';
+}
+
+function viewOver(){
+  const o = S.over;
+  const polys = polysOver(o.r,o.q,S.allowed).filter(p => o.lvls.has(p.lvl));
+  return `<p class="hint">Elige el acorde de abajo. Toca una tarjeta para escucharla, ☆ para guardarla.</p>
+  <div class="ctl">
+    <div class="lbl">Acorde de abajo (bajo)</div>
+    ${rootPicker('over.r',o.r)}
+    <div class="chips" style="margin-top:8px">${QKEYS.map(q=>`<button class="chip ${o.q===q?'on':''}" data-act="set" data-path="over.q" data-v="${q}">${QUALS[q].label}</button>`).join('')}</div>
+    <div class="lbl">Tríadas de arriba</div>
+    ${qualChips()}
+    <div class="lbl">Tensión</div>
+    <div class="chips">${[1,2,3,4].map(l=>`<button class="chip sm ${o.lvls.has(l)?'on':''}" data-act="lvl" data-v="${l}">${LVLN[l]}</button>`).join('')}</div>
+  </div>
+  <h2>Sobre ${triadName(o.r,o.q)} · ${polys.length} poliacordes</h2>
+  ${groupedHTML(polys,o.r)}`;
+}
+
+function viewFind(){
+  const f = S.find;
+  const [tl,iv] = TARGETS[f.t];
+  const res = searchTarget(f.r,iv,S.allowed,f.bassRoot,f.extra);
+  const shown = res.slice(0,60);
+  const hasDim = S.allowed.has('dim');
+  return `<p class="hint">Elige la sonoridad que quieres oír y te muestro qué dos tríadas la producen.</p>
+  <div class="ctl">
+    <div class="lbl">Raíz</div>
+    ${rootPicker('find.r',f.r)}
+    <div class="lbl">Acorde buscado</div>
+    <select data-path="find.t">${TARGETS.map((t,i)=>`<option value="${i}" ${i===f.t?'selected':''}>${t[0]}</option>`).join('')}</select>
+    <div class="lbl">Tríadas permitidas</div>
+    ${qualChips()}
+    <div class="lbl">Notas extra permitidas</div>
+    <select data-path="find.extra">${[0,1,2,3].map(n=>`<option value="${n}" ${n===f.extra?'selected':''}>${n===0?'Exacto (ninguna)':'Hasta '+n}</option>`).join('')}</select>
+    <label class="chk"><input type="checkbox" data-path="find.bassRoot" ${f.bassRoot?'checked':''}> El bajo está en la raíz del acorde buscado</label>
+  </div>
+  <h2>${pcName(f.r)}${tl} · ${res.length} ${res.length===1?'resultado':'resultados'}${res.length>60?' (mostrando 60)':''}</h2>
+  ${shown.length ? `<div class="grid">${shown.map(p=>cardHTML(p)).join('')}</div>` : `<p class="empty">Ningún poliacorde de dos tríadas da esto con estos filtros. ${f.extra<3?'Sube las notas extra permitidas':''}${!hasDim && /♭5|dim/.test(tl)?' o activa «Disminuida» en las tríadas':''}.</p>`}`;
+}
+
+function viewMode(){
+  const m = S.mode;
+  const set = scaleSet(m.r,m.m);
+  const lows = triadsInScale(set,S.allowed);
+  let low = lows.find(x => x.r===m.lowR && x.q===m.lowQ);
+  if(!low) low = lows[0];
+  let polys = [];
+  if(low){
+    const L = keyOf(low.r,low.q);
+    for(const u of allUppers(S.allowed)){
+      if(keyOf(u.r,u.q)===L) continue;
+      const outside = triadPcs(u.r,u.q).filter(p => !set.has(p));
+      if(outside.length > m.out) continue;
+      const p = makePoly(low.r,low.q,u.r,u.q);
+      p.outside = outside;
+      polys.push(p);
+    }
+  }
+  return `<p class="hint">Elige una escala o modo, luego el acorde de abajo, y verás qué tríadas de arriba se quedan dentro de ella.</p>
+  <div class="ctl">
+    <div class="lbl">Tónica</div>
+    ${rootPicker('mode.r',m.r)}
+    <div class="lbl">Modo / escala</div>
+    <select data-path="mode.m">${MODES.map((x,i)=>`<option value="${i}" ${i===m.m?'selected':''}>${x[0]}</option>`).join('')}</select>
+    <div class="lbl">Tríadas permitidas</div>
+    ${qualChips()}
+    <div class="lbl">Acorde de abajo (tríadas de la escala)</div>
+    <div class="chips">${lows.length ? lows.map(x=>`<button class="chip sm ${low&&x.r===low.r&&x.q===low.q?'on':''}" data-act="pickLower" data-r="${x.r}" data-q="${x.q}">${triadName(x.r,x.q)}</button>`).join('') : '<span class="empty">Esta escala no contiene tríadas de los tipos activados.</span>'}</div>
+    <label class="chk"><input type="checkbox" data-path="mode.out" ${m.out?'checked':''}> Permitir una nota fuera de la escala arriba</label>
+  </div>
+  <h2>${pcName(m.r)} ${MODES[m.m][0]}${low?' · sobre '+triadName(low.r,low.q):''} · ${polys.length}</h2>
+  ${low ? groupedHTML(polys,low.r,{noModes:true}) : ''}`;
+}
+
+function viewRnd(){
+  const r = S.rnd;
+  const lvlOpts = sel => [1,2,3,4].map(l=>`<option value="${l}" ${l===sel?'selected':''}>${LVLN[l]}</option>`).join('');
+  const bassOpts = `<option value="any" ${r.bass==='any'?'selected':''}>Cualquiera</option>` + Array.from({length:12},(_,i)=>`<option value="${i}" ${String(r.bass)===String(i)?'selected':''}>${pcName(i)}</option>`).join('');
+  const cur = r.cur ? `<div class="big">${cardHTML(r.cur)}</div>` : `<p class="empty">Pulsa el botón para sacar un poliacorde.</p>`;
+  const hist = r.hist.length ? `<div class="hist"><div class="lbl" style="font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Anteriores</div><div class="grid">${r.hist.map(p=>cardHTML(p,{noModes:true})).join('')}</div></div>` : '';
+  return `<div class="ctl">
+    <div class="row">
+      <div><div class="lbl">Tensión desde</div><select data-path="rnd.min">${lvlOpts(r.min)}</select></div>
+      <div><div class="lbl">hasta</div><select data-path="rnd.max">${lvlOpts(r.max)}</select></div>
+      <div><div class="lbl">Bajo</div><select data-path="rnd.bass">${bassOpts}</select></div>
+    </div>
+    <div class="lbl">Tríadas permitidas</div>
+    ${qualChips()}
+    <div style="margin-top:12px"><button class="btn" data-act="rnd">Sorpréndeme</button></div>
+  </div>
+  ${cur}${hist}`;
+}
+
+function viewFavs(){
+  const polys = S.favs.map(polyFromKey);
+  if(!polys.length) return `<p class="empty">Todavía no has guardado ninguno. Toca ☆ en cualquier tarjeta.</p>`;
+  return `<div class="row" style="margin-bottom:12px">
+    <button class="btn ghost" data-act="copyFavs">Copiar lista</button>
+    <button class="btn ghost" data-act="clearFavs">Borrar todo</button>
+  </div>
+  <div class="grid">${polys.map(p=>cardHTML(p)).join('')}</div>`;
+}
+
+const VIEWS = {over:viewOver,find:viewFind,mode:viewMode,rnd:viewRnd,favs:viewFavs};
+function render(){
+  registry = [];
+  document.getElementById('view').innerHTML = VIEWS[S.tab]();
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on',b.dataset.tab===S.tab));
+}
+
+// ---------- Eventos ----------
+function parseV(v){ return /^-?\d+$/.test(v) ? Number(v) : v; }
+function setPath(path,val){
+  const parts = path.split('.');
+  let o = S;
+  for(let i=0;i<parts.length-1;i++) o = o[parts[i]];
+  o[parts[parts.length-1]] = val;
+}
+
+function genRandom(){
+  const r = S.rnd;
+  const lo = Math.min(r.min,r.max), hi = Math.max(r.min,r.max);
+  const quals = [...S.allowed], ups = allUppers(S.allowed);
+  for(let k=0;k<1000;k++){
+    const lr = r.bass==='any' ? Math.floor(Math.random()*12) : Number(r.bass);
+    const lq = quals[Math.floor(Math.random()*quals.length)];
+    const u = ups[Math.floor(Math.random()*ups.length)];
+    if(keyOf(lr,lq)===keyOf(u.r,u.q)) continue;
+    const l = tensionLevel(tension(lr,lq,u.r,u.q));
+    if(l<lo || l>hi) continue;
+    const p = makePoly(lr,lq,u.r,u.q);
+    if(r.cur && favKey(p)===favKey(r.cur)) continue;
+    return p;
+  }
+  return null;
+}
+
+document.getElementById('view').addEventListener('click',e=>{
+  const star = e.target.closest('[data-fav]');
+  if(star){
+    const p = registry[Number(star.dataset.fav)];
+    toggleFav(p);
+    if(S.tab==='favs'){ render(); }
+    else {
+      document.querySelectorAll('[data-fav="'+star.dataset.fav+'"]').forEach(b=>{
+        b.classList.toggle('on',isFav(p)); b.textContent = isFav(p)?'★':'☆';
+      });
+    }
+    return;
+  }
+  const b = e.target.closest('[data-act]');
+  if(b){
+    const act = b.dataset.act;
+    if(act==='set'){ setPath(b.dataset.path,parseV(b.dataset.v)); render(); }
+    else if(act==='qual'){
+      const q = b.dataset.v;
+      if(S.allowed.has(q)){ if(S.allowed.size>1) S.allowed.delete(q); }
+      else S.allowed.add(q);
+      render();
+    }
+    else if(act==='lvl'){
+      const l = Number(b.dataset.v), s = S.over.lvls;
+      if(s.has(l)){ if(s.size>1) s.delete(l); } else s.add(l);
+      render();
+    }
+    else if(act==='pickLower'){ S.mode.lowR = Number(b.dataset.r); S.mode.lowQ = b.dataset.q; render(); }
+    else if(act==='rnd'){
+      const p = genRandom();
+      if(!p){ toast('Ninguna combinación con esos límites'); return; }
+      if(S.rnd.cur){ S.rnd.hist.unshift(S.rnd.cur); S.rnd.hist = S.rnd.hist.slice(0,6); }
+      S.rnd.cur = p;
+      render();
+      play(p);
+    }
+    else if(act==='clearFavs'){
+      if(confirm('¿Borrar todos los guardados?')){ S.favs = []; saveFavs(); render(); }
+    }
+    else if(act==='copyFavs'){
+      const txt = S.favs.map(polyFromKey).map(p=>`${triadName(p.ur,p.uq)} / ${triadName(p.lr,p.lq)}  →  ${p.name}`).join('\n');
+      try{ navigator.clipboard.writeText(txt).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar')); }
+      catch(err){ toast('No se pudo copiar'); }
+    }
+    return;
+  }
+  const card = e.target.closest('.card');
+  if(card){
+    const p = registry[Number(card.dataset.i)];
+    card.classList.add('playing');
+    setTimeout(()=>card.classList.remove('playing'),700);
+    play(p);
+  }
+});
+
+document.getElementById('view').addEventListener('change',e=>{
+  const el = e.target;
+  if(!el.dataset.path) return;
+  let v = el.type==='checkbox' ? el.checked : parseV(el.value);
+  if(el.dataset.path==='mode.out') v = el.checked ? 1 : 0;
+  setPath(el.dataset.path,v);
+  render();
+});
+
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b = e.target.closest('[data-tab]');
+  if(!b) return;
+  S.tab = b.dataset.tab;
+  render();
+  window.scrollTo({top:0});
+});
+
+function bindSettings(){
+  const map = {'set-notation':'notation','set-acc':'acc','set-play':'play'};
+  for(const id in map){
+    const el = document.getElementById(id);
+    el.value = settings[map[id]];
+    el.addEventListener('change',()=>{ settings[map[id]] = el.value; saveSettings(); render(); });
+  }
+}
+
+load();
+bindSettings();
+render();
+</script>
+</body>
+</html>
